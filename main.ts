@@ -33,3 +33,11 @@ writeFileSync(outPath, ENTRY, "utf8");
 if (readFileSync(outPath, "utf8") !== ENTRY) {
   throw new Error("entry.txt round-trip check failed");
 }
+
+// Byte-level round-trip: the file must be exactly the entry's UTF-8
+// bytes — no BOM, no trailing newline, no encoding drift. The string
+// check above could pass while the bytes differ (e.g. a BOM or a
+// normalised quote); the gate is judged on the file as written.
+if (!readFileSync(outPath).equals(Buffer.from(ENTRY, "utf8"))) {
+  throw new Error("entry.txt byte-level round-trip check failed");
+}
